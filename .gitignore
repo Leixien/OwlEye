@@ -1,0 +1,15 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.ipk
+coverage/
+
+# Secrets and local configuration (camera credentials, home IPs)
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
