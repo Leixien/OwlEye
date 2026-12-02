@@ -11,7 +11,10 @@ export const H264 = 'avc1.640029';
 const MAX_QUEUE_BYTES = 8 * 1024 * 1024;
 const KEEP_BEHIND_S = 10; // buffer kept behind the playhead
 const MAX_LAG_S = 2; // further than this from the live edge → jump
-const STALL_MS = 10000; // no bytes for this long → reconnect
+// No bytes for this long → reconnect. Covers the mosaic cold start and a camera
+// drop on the server (~13s to rebuild the mosaic); a closed socket is caught
+// at once by onclose, so this only handles silent stalls.
+const STALL_MS = 30000;
 
 export interface PlayerStats {
   state: string;
@@ -54,14 +57,8 @@ export function createPlayer(
     onStats(stats);
   };
 
-  const onPlaying = () => {
-    attempt = 0;
-    setState('playing');
-  };
-  video.addEventListener('playing', onPlaying);
-
   const watchdog = window.setInterval(() => {
-    if (ws && lastData && Date.now() - lastData > STALL_MS) fail('no data for 10s');
+    if (ws && lastData && Date.now() - lastData > STALL_MS) fail(`no data for ${STALL_MS / 1000}s`);
   }, 2000);
 
   function start() {
@@ -91,6 +88,12 @@ export function createPlayer(
       if (typeof ev.data !== 'string') {
         const data = ev.data as ArrayBuffer;
         lastData = Date.now();
+        if (stats.state !== 'live') {
+          // Data is flowing again: reset the backoff. (The video 'playing' event
+          // is not a reliable signal on Chromium 53.)
+          attempt = 0;
+          setState('live');
+        }
         stats.bytes += data.byteLength;
         queueBytes += data.byteLength;
         if (queueBytes > MAX_QUEUE_BYTES) return fail('decoder too slow, queue full');
@@ -110,7 +113,7 @@ export function createPlayer(
       stats.codec = msg.value;
       setState('buffering');
       pump(); // flush fragments that arrived before the SourceBuffer existed
-      video.play().catch(() => undefined); // autoplay of muted video; 'playing' confirms
+      video.play().catch(() => undefined); // muted video, so autoplay is allowed
     };
   }
 
@@ -177,7 +180,6 @@ export function createPlayer(
       destroyed = true;
       window.clearInterval(watchdog);
       window.clearTimeout(retryTimer);
-      video.removeEventListener('playing', onPlaying);
       teardown();
     },
   };
