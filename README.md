@@ -9,7 +9,7 @@
 Turn the dusty 2019 LG in the hallway into an always-on monitor for your cameras.
 No cloud, no extra box, no stick: one `docker compose up` and one app on the TV.
 
-[![Status: M0 spike](https://img.shields.io/badge/status-M0%20feasibility%20spike-orange)](#roadmap)
+[![Status: M1 in progress](https://img.shields.io/badge/status-M1%20in%20progress-orange)](#roadmap)
 [![webOS 4.x+](https://img.shields.io/badge/webOS-4.x%2B%20(Chromium%2053)-A50034?logo=lg&logoColor=white)](docs/compat.md)
 [![Cameras: Tapo](https://img.shields.io/badge/cameras-TP--Link%20Tapo-4ACBD6)](#requirements)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
@@ -18,9 +18,9 @@ No cloud, no extra box, no stick: one `docker compose up` and one app on the TV.
 </div>
 
 > [!WARNING]
-> **Early days.** Owleye is in its feasibility spike: we are checking how many live streams a
-> 2019 LG (webOS 4.5, Chromium 53) can decode at once. It plays streams, but it is not ready
-> for daily use yet. Follow the [roadmap](#roadmap) or help by [testing your TV](docs/compat.md).
+> **Early days.** The feasibility spike is done: a 2019 LG (webOS 4.5, Chromium 53) plays the
+> cameras live, with the grid composed on the server because webOS shows one video at a time.
+> It is not ready for daily use yet. Follow the [roadmap](#roadmap) or help by [testing your TV](docs/compat.md).
 
 ## Why Owleye?
 
@@ -93,7 +93,7 @@ camera full screen, `←` / `→` switches between `cam1`, `cam2` and the `test`
 
 ## Roadmap
 
-- [ ] **M0 — Feasibility spike:** 1 and 2 simultaneous MSE streams on the real TV, results in [compat.md](docs/compat.md)
+- [x] **M0 — Feasibility spike:** streams play on the real TV; the grid is one server-side mosaic, see [compat.md](docs/compat.md)
 - [ ] **M1 — MVP:** 2-up grid, full screen on OK, auto-reconnect, MJPEG/snapshot fallback
 - [ ] **M2 — Setup UX:** web config UI, generated go2rtc config, `.ipk` on GitHub Releases
 - [ ] **M3 — Events:** Tapo motion (ONVIF) → the TV focuses that camera
