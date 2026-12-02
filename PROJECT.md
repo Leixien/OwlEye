@@ -49,7 +49,8 @@ Compare honestly and credit them in the README:
 - `docker-compose.yml` at repo root: `go2rtc` + `owleye-api`, secrets in `.env` (never committed).
 
 ### TV app (`/tv-app`, webOS web app)
-- TypeScript + **Vite**, build target `chrome53` (esbuild lowers async/await to generators; verify output).
+- TypeScript + **Vite** (8.x, Oxc/Rolldown), build target `chrome53`, single `iife` script (Chromium 53 has
+  no ES modules); `scripts/check-chrome53.mjs` verifies `dist/` after every build.
 - No heavy framework. Plain TS + small modules (Preact allowed only if it stays under ~15 kB).
 - Layout with **flexbox only**. Fixed 1366×768 design, scale up for 1080p/4K sets.
 - Playback: MSE via go2rtc WebSocket → fallback MJPEG → fallback snapshot polling.
