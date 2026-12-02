@@ -1,0 +1,11 @@
+{
+  "id": "com.leixien.owleye",
+  "version": "0.0.1",
+  "vendor": "Owleye",
+  "type": "web",
+  "main": "index.html",
+  "title": "Owleye",
+  "icon": "assets/icon.png",
+  "largeIcon": "assets/largeIcon.png",
+  "splashBackground": "assets/splash.png"
+}
