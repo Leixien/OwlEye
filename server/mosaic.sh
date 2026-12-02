@@ -12,13 +12,29 @@ RTSP=rtsp://127.0.0.1:8554
 FONT=/usr/share/fonts/droid/DroidSans.ttf
 RECHECK=30 # seconds between retries of a camera that is down
 
-up() { timeout 5 ffprobe -v quiet -rtsp_transport tcp -i "$RTSP/$1" >/dev/null 2>&1; }
+API=http://127.0.0.1:1984/api
+PROBE="-analyzeduration 1000000 -probesize 1000000" # read ~1s to start
+
+recv() { curl -s "$API/streams?src=$1" | grep -o '"bytes_recv": *[0-9]*' | head -1 | tr -dc 0-9; }
+
+# A camera is up if go2rtc keeps it connected (preload) and bytes keep coming.
+# Preload matters: without it go2rtc drops the camera between our check and
+# ffmpeg connecting, and a slow camera (~8s cold start on weak Wi-Fi) never
+# makes it into the mosaic. PUT answers only once go2rtc has reached it.
+up() {
+  curl -s "$API/preload" | grep -q "\"$1\"" ||
+    curl -sf -m 15 -X PUT "$API/preload?src=$1&video" >/dev/null || return 1
+  a=$(recv "$1")
+  sleep 2
+  b=$(recv "$1")
+  [ "${b:-0}" -gt "${a:-0}" ]
+}
 
 pid=
 trap 'kill $pid 2>/dev/null; exit 0' TERM INT
 
 while :; do
-  # Probe all cameras in parallel: a dead one costs 5s, not 5s each.
+  # Check all cameras in parallel: a dead one costs up to 15s, not 15s each.
   probes=
   for cam in $CAMS; do
     up "$cam" &
@@ -34,7 +50,7 @@ while :; do
     *" $cam "*)
       # A camera that stalls (-timeout, 5s) or ends (hstack shortest=1) makes
       # ffmpeg exit, so the loop rebuilds with an offline tile.
-      set -- "$@" -rtsp_transport tcp -timeout 5000000 -i "$RTSP/$cam"
+      set -- "$@" -rtsp_transport tcp -timeout 5000000 $PROBE -i "$RTSP/$cam"
       filters="$filters[$n:v]scale=640:360,setsar=1[v$n];"
       ;;
     *)

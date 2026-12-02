@@ -7,6 +7,13 @@ api:
   # server host and go2rtc's default same-origin check would reject it.
   origin: "*"
 
+# Keep the cameras connected even when nobody watches: a cold Tapo on weak
+# Wi-Fi takes seconds to answer. mosaic.sh re-adds a preload that failed
+# because the camera was down when go2rtc started.
+preload:
+  cam1: video
+  cam2: video
+
 streams:
   # Tapo C200 stream2: 1280x720 H.264 on our cameras, not configurable.
   # Played as-is for the full-screen view: the TV decodes one 720p stream fine.
