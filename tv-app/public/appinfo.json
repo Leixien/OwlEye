@@ -7,5 +7,6 @@
   "title": "Owleye",
   "icon": "assets/icon.png",
   "largeIcon": "assets/largeIcon.png",
-  "splashBackground": "assets/splash.png"
+  "splashBackground": "assets/splash.png",
+  "requiredACG": []
 }

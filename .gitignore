@@ -13,3 +13,6 @@ coverage/
 .idea/
 .vscode/
 .DS_Store
+
+# ares-package output
+tv-app/build/

@@ -20,7 +20,7 @@ A self-hosted camera wall for old LG webOS TVs, built for TP-Link Tapo cameras.
 ```bash
 cp .env.example .env          # fill in your Tapo "Camera Account" and camera IPs
 docker compose up -d
-open http://localhost:1984    # go2rtc web UI: check that cam1, cam2 and test play
+# then open http://<server-ip>:1984 (go2rtc web UI) and check that cam1, cam2 and test play
 ```
 
 Then build and install the TV app: see [`docs/tv-developer-mode.md`](docs/tv-developer-mode.md).
