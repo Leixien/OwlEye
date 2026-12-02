@@ -1,0 +1,16 @@
+# go2rtc config for Owleye. Credentials and IPs come from .env:
+# go2rtc replaces ${VAR} with the environment variable at load time.
+
+api:
+  listen: ":1984"
+  # The webOS app runs from file://, so its WebSocket Origin never matches the
+  # server host and go2rtc's default same-origin check would reject it.
+  origin: "*"
+
+streams:
+  # Tapo C200: stream1 = HD, stream2 = low-res (used for the grid).
+  cam1: rtsp://${CAM1_USER}:${CAM1_PASS}@${CAM1_HOST}:554/stream2
+  cam2: rtsp://${CAM2_USER}:${CAM2_PASS}@${CAM2_HOST}:554/stream2
+  # Synthetic 360p H.264 test pattern (needs ffmpeg, included in the image).
+  # Lets you tell a TV problem from a camera problem, and test without cameras.
+  test: ffmpeg:virtual?video&size=640x360#video=h264

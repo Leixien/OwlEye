@@ -1,0 +1,14 @@
+services:
+  go2rtc:
+    # Pinned: bump deliberately and re-run the TV checks in docs/compat.md.
+    image: alexxit/go2rtc:1.10.0
+    restart: unless-stopped
+    # Only the HTTP/WebSocket API is exposed. RTSP (8554) and WebRTC (8555)
+    # are not used by Owleye and would publish the streams without auth.
+    ports:
+      - "1984:1984"
+    env_file: .env
+    environment:
+      - TZ=${TZ:-UTC}
+    volumes:
+      - ./server/go2rtc.yaml:/config/go2rtc.yaml:ro
