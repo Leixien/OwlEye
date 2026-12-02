@@ -8,16 +8,18 @@ api:
   origin: "*"
 
 streams:
-  # Raw camera feeds. On our Tapo C200s stream2 is 1280x720 H.264 and its
-  # resolution can't be changed (no setting in the Tapo app or via ONVIF).
-  cam1_src: rtsp://${CAM1_USER}:${CAM1_PASS}@${CAM1_HOST}:554/stream2
-  cam2_src: rtsp://${CAM2_USER}:${CAM2_PASS}@${CAM2_HOST}:554/stream2
+  # Tapo C200 stream2: 1280x720 H.264 on our cameras, not configurable.
+  # Played as-is for the full-screen view: the TV decodes one 720p stream fine.
+  cam1: rtsp://${CAM1_USER}:${CAM1_PASS}@${CAM1_HOST}:554/stream2
+  cam2: rtsp://${CAM2_USER}:${CAM2_PASS}@${CAM2_HOST}:554/stream2
 
-  # What the TV plays: re-encoded by ffmpeg to 640x360 (2 s keyframes), so two
-  # streams fit the TV's decoder. Costs server CPU; the camera->server link
-  # still carries the full 720p.
-  cam1: ffmpeg:cam1_src#video=h264#width=640
-  cam2: ffmpeg:cam2_src#video=h264#width=640
+  # Grid view. webOS can't show two <video> elements at once (LG FAQ: two video
+  # tags at the same time are not supported), so ffmpeg composes both cameras
+  # side by side into one 1280x360 stream. Inputs are go2rtc's own RTSP
+  # restreams, so each camera still has a single connection.
+  # ponytail: one stalled camera stalls the whole mosaic; add per-input
+  # timeouts / a placeholder tile if the weak-Wi-Fi camera makes this common.
+  mosaic: "exec:ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -i rtsp://127.0.0.1:8554/cam1 -rtsp_transport tcp -i rtsp://127.0.0.1:8554/cam2 -filter_complex [0:v]scale=640:360,setsar=1[a];[1:v]scale=640:360,setsar=1[b];[a][b]hstack=inputs=2[v] -map [v] -an -c:v libx264 -g 50 -profile:v high -level:v 4.1 -preset:v superfast -tune:v zerolatency -pix_fmt yuv420p -rtsp_transport tcp -f rtsp {output}"
 
   # Synthetic 360p H.264 test pattern (needs ffmpeg, included in the image).
   # Lets you tell a TV problem from a camera problem, and test without cameras.
