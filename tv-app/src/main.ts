@@ -1,24 +1,22 @@
 import './style.css';
 import { createPlayer, wsUrl, type Player, type PlayerStats } from './mse-player';
 
-// M0 spike: single full-screen stream, or two side by side.
-// Remote: OK toggles 1 ↔ 2 streams, ←/→ cycles the sources. Browser: ?view=2.
+// M0 spike: one full-screen camera, or the grid. webOS can only show one
+// <video> at a time, so the grid is a single "mosaic" stream composed by go2rtc.
+// Remote: OK toggles camera ↔ grid, ←/→ cycles cameras. Starts on the grid; browser: ?view=single.
 
 const KEY_LEFT = 37;
 const KEY_RIGHT = 39;
 const KEY_OK = 13;
 
 const SINGLE = [['cam1'], ['cam2'], ['test']];
-const DUAL = [
-  ['cam1', 'cam2'],
-  ['test', 'test'],
-];
+const GRID = [['mosaic']];
 
 // On the TV the app runs from file://, so the server must be set at build time.
 const server = import.meta.env.VITE_GO2RTC_URL || `http://${location.hostname}:1984`;
 
 const wall = document.getElementById('wall') as HTMLElement;
-let dual = /[?&]view=2\b/.test(location.search);
+let grid = !/[?&]view=single\b/.test(location.search);
 let index = 0;
 let players: Player[] = [];
 
@@ -31,7 +29,7 @@ function render() {
   for (const p of players) p.destroy(); // never keep an off-screen stream alive
   players = [];
   wall.innerHTML = '';
-  const sets = dual ? DUAL : SINGLE;
+  const sets = grid ? GRID : SINGLE;
   for (const src of sets[index % sets.length]) {
     const tile = document.createElement('div');
     tile.className = 'tile';
@@ -73,12 +71,12 @@ function render() {
 
 document.addEventListener('keydown', (e) => {
   if (e.keyCode === KEY_OK) {
-    dual = !dual;
+    grid = !grid;
     index = 0;
   } else if (e.keyCode === KEY_RIGHT) {
     index++;
   } else if (e.keyCode === KEY_LEFT) {
-    index += (dual ? DUAL : SINGLE).length - 1;
+    index += (grid ? GRID : SINGLE).length - 1;
   } else {
     return;
   }

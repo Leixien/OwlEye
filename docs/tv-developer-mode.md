@@ -46,5 +46,5 @@ Without `--open` it prints the URL to open in Chrome on your computer.
 
 | Key | Action |
 |---|---|
-| OK | toggle one full-screen stream / two side by side |
-| ← / → | next source: `cam1`, `cam2`, `test` (single) or `cam1+cam2`, `test+test` (dual) |
+| OK | toggle grid (both cameras, one `mosaic` stream) / one camera full screen |
+| ← / → | full screen: next source, `cam1` → `cam2` → `test` |

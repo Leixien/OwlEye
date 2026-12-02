@@ -42,15 +42,15 @@ flowchart LR
     C1["📷 Tapo C200<br/>stream2"] -- RTSP --> G
     C2["📷 Tapo C200<br/>stream2"] -- RTSP --> G
     subgraph S["🐳 Server on your LAN (docker compose)"]
-        G["go2rtc :1984<br/>720p → 360p (ffmpeg)"]
+        G["go2rtc :1984<br/>+ ffmpeg mosaic"]
     end
     G -- "fMP4 over WebSocket (MSE)" --> T["📺 LG webOS TV<br/>Owleye app"]
 ```
 
 - **Server:** [go2rtc](https://github.com/AlexxIT/go2rtc) pulls the RTSP streams from the cameras
-  and serves them as fragmented MP4 over WebSocket. The Tapo C200 low-res stream is 720p and can't be
-  changed, so go2rtc re-encodes it to 640×360 with ffmpeg: two 720p streams are too much for an
-  old TV's decoder.
+  and serves them as fragmented MP4 over WebSocket. webOS can only show one `<video>` at a time, so
+  for the grid go2rtc runs ffmpeg to put the cameras side by side in a single stream. Full screen
+  plays the camera's own stream, untouched.
 - **TV app:** a tiny webOS web app in TypeScript with no framework, shipped as a single classic
   script that Chromium 53 can run. It feeds the stream to the TV's hardware decoder through
   Media Source Extensions.
@@ -88,8 +88,8 @@ scripts/deploy-tv.sh tv               # build → package → install → launch
 Setting up the TV in Developer Mode for the first time? Follow
 [docs/tv-developer-mode.md](docs/tv-developer-mode.md).
 
-**Remote (spike build):** `OK` switches between one full-screen stream and two side by side,
-`←` / `→` switches between `cam1`, `cam2` and the `test` pattern.
+**Remote (spike build):** the app starts on the grid. `OK` switches between the grid and one
+camera full screen, `←` / `→` switches between `cam1`, `cam2` and the `test` pattern.
 
 ## Roadmap
 
@@ -109,7 +109,7 @@ Owleye builds on the same idea as these projects and owes them a lot. What's dif
 | Tested on | webOS 4.5 (2019, Chromium 53) | LG C4 OLED | webOS 5 (2020, Chromium 68) |
 | Cameras | Tapo (guided setup planned) | any go2rtc stream | any RTSP camera/NVR (HEVC transcoding) |
 | Server | `docker compose` on Linux | your own go2rtc | go2rtc + ffmpeg, set up for Windows |
-| Live tiles | all visible tiles *(if the TV can, being tested in M0)* | focused tile, snapshots for the rest | focused tile, snapshots for the rest |
+| Live tiles | all cameras, as one server-side mosaic stream | focused tile, snapshots for the rest | focused tile, snapshots for the rest |
 | Motion events | planned (M3) | — | — |
 | Ready to use | not yet | yes | yes, with releases |
 
