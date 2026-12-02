@@ -8,9 +8,17 @@ api:
   origin: "*"
 
 streams:
-  # Tapo C200: stream1 = HD, stream2 = low-res (used for the grid).
-  cam1: rtsp://${CAM1_USER}:${CAM1_PASS}@${CAM1_HOST}:554/stream2
-  cam2: rtsp://${CAM2_USER}:${CAM2_PASS}@${CAM2_HOST}:554/stream2
+  # Raw camera feeds. On our Tapo C200s stream2 is 1280x720 H.264 and its
+  # resolution can't be changed (no setting in the Tapo app or via ONVIF).
+  cam1_src: rtsp://${CAM1_USER}:${CAM1_PASS}@${CAM1_HOST}:554/stream2
+  cam2_src: rtsp://${CAM2_USER}:${CAM2_PASS}@${CAM2_HOST}:554/stream2
+
+  # What the TV plays: re-encoded by ffmpeg to 640x360 (2 s keyframes), so two
+  # streams fit the TV's decoder. Costs server CPU; the camera->server link
+  # still carries the full 720p.
+  cam1: ffmpeg:cam1_src#video=h264#width=640
+  cam2: ffmpeg:cam2_src#video=h264#width=640
+
   # Synthetic 360p H.264 test pattern (needs ffmpeg, included in the image).
   # Lets you tell a TV problem from a camera problem, and test without cameras.
   test: ffmpeg:virtual?video&size=640x360#video=h264

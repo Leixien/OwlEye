@@ -42,14 +42,15 @@ flowchart LR
     C1["📷 Tapo C200<br/>stream2"] -- RTSP --> G
     C2["📷 Tapo C200<br/>stream2"] -- RTSP --> G
     subgraph S["🐳 Server on your LAN (docker compose)"]
-        G["go2rtc<br/>:1984"]
+        G["go2rtc :1984<br/>720p → 360p (ffmpeg)"]
     end
     G -- "fMP4 over WebSocket (MSE)" --> T["📺 LG webOS TV<br/>Owleye app"]
 ```
 
 - **Server:** [go2rtc](https://github.com/AlexxIT/go2rtc) pulls the RTSP streams from the cameras
-  and serves them as fragmented MP4 over WebSocket. Nothing is transcoded: the H.264 from the
-  camera goes straight to the TV.
+  and serves them as fragmented MP4 over WebSocket. The Tapo C200 low-res stream is 720p and can't be
+  changed, so go2rtc re-encodes it to 640×360 with ffmpeg: two 720p streams are too much for an
+  old TV's decoder.
 - **TV app:** a tiny webOS web app in TypeScript with no framework, shipped as a single classic
   script that Chromium 53 can run. It feeds the stream to the TV's hardware decoder through
   Media Source Extensions.
