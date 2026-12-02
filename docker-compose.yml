@@ -12,3 +12,4 @@ services:
       - TZ=${TZ:-UTC}
     volumes:
       - ./server/go2rtc.yaml:/config/go2rtc.yaml:ro
+      - ./server/mosaic.sh:/config/mosaic.sh:ro

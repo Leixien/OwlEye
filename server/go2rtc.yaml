@@ -14,12 +14,10 @@ streams:
   cam2: rtsp://${CAM2_USER}:${CAM2_PASS}@${CAM2_HOST}:554/stream2
 
   # Grid view. webOS can't show two <video> elements at once (LG FAQ: two video
-  # tags at the same time are not supported), so ffmpeg composes both cameras
-  # side by side into one 1280x360 stream. Inputs are go2rtc's own RTSP
-  # restreams, so each camera still has a single connection.
-  # ponytail: one stalled camera stalls the whole mosaic; add per-input
-  # timeouts / a placeholder tile if the weak-Wi-Fi camera makes this common.
-  mosaic: "exec:ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -i rtsp://127.0.0.1:8554/cam1 -rtsp_transport tcp -i rtsp://127.0.0.1:8554/cam2 -filter_complex [0:v]scale=640:360,setsar=1[a];[1:v]scale=640:360,setsar=1[b];[a][b]hstack=inputs=2[v] -map [v] -an -c:v libx264 -g 50 -profile:v high -level:v 4.1 -preset:v superfast -tune:v zerolatency -pix_fmt yuv420p -rtsp_transport tcp -f rtsp {output}"
+  # tags at the same time are not supported), so both cameras are composed side
+  # by side into one 1280x360 stream. See mosaic.sh: a camera that is down gets
+  # an "offline" tile instead of stopping the grid.
+  mosaic: exec:sh /config/mosaic.sh#killsignal=15#killtimeout=5
 
   # Synthetic 360p H.264 test pattern (needs ffmpeg, included in the image).
   # Lets you tell a TV problem from a camera problem, and test without cameras.
